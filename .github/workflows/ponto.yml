@@ -2,26 +2,43 @@ name: Bot Ponto SuperBid
 
 on:
   schedule:
-    - cron: '50 18 * * 1-5'
-    - cron: '50 21 * * 1-5'
-    - cron: '50 23 * * 1-5'
+    # Horários em UTC correspondentes a Brasília (BRT / UTC-3) de Segunda a Sexta:
+    - cron: '0 21 * * 1-5'   # 18:00 BRT (Seg-Sex)
+    - cron: '0 0 * * 2-6'    # 21:00 BRT (Seg-Sex = 00:00 UTC de Ter-Sáb)
+    - cron: '0 2 * * 2-6'    # 23:00 BRT (Seg-Sex = 02:00 UTC de Ter-Sáb)
   workflow_dispatch:
+    inputs:
+      tipo:
+        description: 'Tipo de alerta para envio manual'
+        required: false
+        default: 'geral'
+        type: choice
+        options:
+          - geral
+          - turno_18
+          - turno_21
+          - turno_23
+
+permissions:
+  contents: read
 
 jobs:
   notificar:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: '3.9'
-      - run: pip install requests
-      - env:
+      - uses: actions/checkout@v4
+      - name: Enviar lembrete de ponto
+        env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_TIPO: ${{ inputs.tipo }}
         run: |
-          HORA=$(date +%-H)
-          if [ "$HORA" -eq 18 ] || [ "$HORA" -eq 19 ]; then python bot.py saida
-          elif [ "$HORA" -eq 21 ] || [ "$HORA" -eq 22 ]; then python bot.py turno_19
-          elif [ "$HORA" -eq 23 ] || [ "$HORA" -eq 0 ]; then python bot.py turno_21
-          else python bot.py geral; fi
+          case "$EVENT_SCHEDULE" in
+            '0 21 * * 1-5') TIPO="turno_18" ;;
+            '0 0 * * 2-6')  TIPO="turno_21" ;;
+            '0 2 * * 2-6')  TIPO="turno_23" ;;
+            *)              TIPO="${MANUAL_TIPO:-geral}" ;;
+          esac
+          python3 bot.py "$TIPO"
