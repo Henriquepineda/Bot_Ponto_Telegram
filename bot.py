@@ -6,19 +6,10 @@ import urllib.error
 import urllib.request
 
 MENSAGENS = {
-    "turno_18": (
-        "🕕 *Aviso das 18h!*\n\n"
-        "🛑 Fim do expediente padrão! Se seu horário acabou, bate o ponto e até amanhã!"
-    ),
-    "turno_21": (
-        "🕘 *Aviso das 21h!*\n\n"
-        "Check-point noturno. Se continua logado, foco total ou hora de ir!"
-    ),
-    "turno_23": (
-        "🦉 *Modo Corujão (23h)*\n\n"
-        "⚠️ Hora extra rolando? Não esqueça de registrar o ponto. Se já acabou, vai descansar!"
-    ),
-    "geral": "⚠️ *Lembrete de Ponto!*\n\nConferir registros.",
+    "turno_18": "🕕 *(1/3) Aviso das 18h!*\nNão esqueça de bater o ponto.",
+    "turno_21": "🕘 *(2/3) Aviso das 21h!*\nNão esqueça de bater o ponto.",
+    "turno_23": "🕚 *(3/3) Aviso das 23h!*\nNão esqueça de bater o ponto.",
+    "geral": "⚠️ *Lembrete de Ponto!*\nNão esqueça de conferir e bater o ponto.",
 }
 
 MAX_TENTATIVAS = 3

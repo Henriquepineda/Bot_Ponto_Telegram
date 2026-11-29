@@ -27,10 +27,10 @@ Os horários estão configurados para o fuso de Brasília (BRT / UTC-3), de **Se
 
 | Horário (BRT) | Cron (UTC) | Tipo | Mensagem |
 | :--- | :--- | :--- | :--- |
-| **18h** | `0 21 * * 1-5` | `turno_18` | 🕕 *Aviso das 18h!* Fim do expediente padrão! Se seu horário acabou, bate o ponto e até amanhã! |
-| **21h** | `0 0 * * 2-6` | `turno_21` | 🕘 *Aviso das 21h!* Check-point noturno. Se continua logado, foco total ou hora de ir! |
-| **23h** | `0 2 * * 2-6` | `turno_23` | 🦉 *Modo Corujão (23h)* Hora extra rolando? Não esqueça de registrar o ponto. Se já acabou, vai descansar! |
-| Manual | `workflow_dispatch` | `geral` (ou escolha) | ⚠️ *Lembrete de Ponto!* Conferir registros. |
+| **18h** | `0 21 * * 1-5` | `turno_18` | 🕕 *(1/3) Aviso das 18h!* Não esqueça de bater o ponto. |
+| **21h** | `0 0 * * 2-6` | `turno_21` | 🕘 *(2/3) Aviso das 21h!* Não esqueça de bater o ponto. |
+| **23h** | `0 2 * * 2-6` | `turno_23` | 🕚 *(3/3) Aviso das 23h!* Não esqueça de bater o ponto. |
+| Manual | `workflow_dispatch` | `geral` (ou escolha) | ⚠️ *Lembrete de Ponto!* Não esqueça de conferir e bater o ponto. |
 
 ## 🚀 Como Configurar (Deploy)
 
