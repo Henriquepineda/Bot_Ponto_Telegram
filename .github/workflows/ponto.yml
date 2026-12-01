@@ -2,10 +2,11 @@ name: Bot Ponto SuperBid
 
 on:
   schedule:
-    # Horários em UTC correspondentes a Brasília (BRT / UTC-3) de Segunda a Sexta:
-    - cron: '0 21 * * 1-5'   # 18:00 BRT (Seg-Sex)
-    - cron: '0 0 * * 2-6'    # 21:00 BRT (Seg-Sex = 00:00 UTC de Ter-Sáb)
-    - cron: '0 2 * * 2-6'    # 23:00 BRT (Seg-Sex = 02:00 UTC de Ter-Sáb)
+    # Horários em UTC correspondentes a Brasília (BRT / UTC-3) de Segunda a Sexta
+    # Agendados 5 min antes da hora cheia (:55) para evitar o pico de carga do GitHub Actions em :00
+    - cron: '55 20 * * 1-5'  # 17:55 BRT -> aviso das 18h (Seg-Sex)
+    - cron: '55 23 * * 1-5'  # 20:55 BRT -> aviso das 21h (Seg-Sex)
+    - cron: '55 1 * * 2-6'   # 22:55 BRT -> aviso das 23h (Seg-Sex = 01:55 UTC de Ter-Sáb)
   workflow_dispatch:
     inputs:
       tipo:
@@ -36,9 +37,9 @@ jobs:
           MANUAL_TIPO: ${{ inputs.tipo }}
         run: |
           case "$EVENT_SCHEDULE" in
-            '0 21 * * 1-5') TIPO="turno_18" ;;
-            '0 0 * * 2-6')  TIPO="turno_21" ;;
-            '0 2 * * 2-6')  TIPO="turno_23" ;;
-            *)              TIPO="${MANUAL_TIPO:-geral}" ;;
+            '55 20 * * 1-5') TIPO="turno_18" ;;
+            '55 23 * * 1-5') TIPO="turno_21" ;;
+            '55 1 * * 2-6')  TIPO="turno_23" ;;
+            *)               TIPO="${MANUAL_TIPO:-geral}" ;;
           esac
           python3 bot.py "$TIPO"
