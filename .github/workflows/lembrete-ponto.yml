@@ -1,16 +1,10 @@
 name: Bot Ponto SuperBid
 
 on:
-  schedule:
-    # Horários em UTC correspondentes a Brasília (BRT / UTC-3) de Segunda a Sexta
-    # Agendados em minuto ímpar (:53) para fugir do pico de carga do GitHub Actions
-    - cron: '53 20 * * 1-5'  # 17:53 BRT -> aviso das 18h (Seg-Sex)
-    - cron: '53 23 * * 1-5'  # 20:53 BRT -> aviso das 21h (Seg-Sex)
-    - cron: '53 1 * * 2-6'   # 22:53 BRT -> aviso das 23h (Seg-Sex = 01:53 UTC de Ter-Sáb)
   workflow_dispatch:
     inputs:
       tipo:
-        description: 'Tipo de alerta para envio manual'
+        description: 'Tipo de alerta para envio'
         required: false
         default: 'geral'
         type: choice
@@ -34,19 +28,10 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          EVENT_SCHEDULE: ${{ github.event.schedule }}
-          MANUAL_TIPO: ${{ inputs.tipo }}
+          TIPO: ${{ inputs.tipo || 'geral' }}
         run: |
-          case "$EVENT_SCHEDULE" in
-            '53 20 * * 1-5') TIPO="turno_18" ;;
-            '53 23 * * 1-5') TIPO="turno_21" ;;
-            '53 1 * * 2-6')  TIPO="turno_23" ;;
-            *)               TIPO="${MANUAL_TIPO:-geral}" ;;
-          esac
-
           if [ "$TIPO" = "teste" ]; then
             echo "Dry-run OK (nenhuma mensagem enviada ao Telegram)."
             exit 0
           fi
-
           python3 bot.py "$TIPO"

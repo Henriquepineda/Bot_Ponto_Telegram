@@ -15,41 +15,50 @@ Projeto desenvolvido e mantido por:
 
 ## ⚙️ Como Funciona
 
-O sistema roda 100% na nuvem usando **GitHub Actions** (Serverless), usando apenas a biblioteca padrão do Python (sem dependências externas). Não é necessário manter nenhum computador ligado.
+O sistema roda 100% na nuvem usando **GitHub Actions** acionado no horário exato via API (`workflow_dispatch`) pelo **cron-job.org**, utilizando apenas a biblioteca padrão do Python (sem dependências externas). Não é necessário manter nenhum computador ligado.
 
-1. O **GitHub Actions** acorda nos horários agendados (Cron Job).
-2. O workflow identifica qual agendamento disparou (`github.event.schedule`) — evitando problemas em caso de atraso na fila do GitHub Actions.
-3. O script envia a mensagem correspondente via API do Telegram com timeout e retentativa automática.
+1. O **cron-job.org** dispara um `POST` para a API do GitHub Actions exatamente às **18h, 21h e 23h** (Seg–Sex, fuso `America/Sao_Paulo`).
+2. O **GitHub Actions** executa o workflow `lembrete-ponto.yml` em ~10 segundos.
+3. O script `bot.py` envia a mensagem correspondente via API do Telegram com timeout e retentativa automática.
 
 ## ⏰ Cronograma de Disparos
 
-Os horários estão configurados para o fuso de Brasília (BRT / UTC-3), de **Segunda a Sexta**:
+Horário de Brasília (`America/Sao_Paulo`), de **Segunda a Sexta**:
 
-| Horário (BRT) | Cron (UTC) | Tipo | Mensagem |
-| :--- | :--- | :--- | :--- |
-| **18h** | `53 20 * * 1-5` | `turno_18` | 🕕 *(1/3) Aviso das 18h!* Não esqueça de bater o ponto. |
-| **21h** | `53 23 * * 1-5` | `turno_21` | 🕘 *(2/3) Aviso das 21h!* Não esqueça de bater o ponto. |
-| **23h** | `53 1 * * 2-6` | `turno_23` | 🕚 *(3/3) Aviso das 23h!* Não esqueça de bater o ponto. |
-| Manual | `workflow_dispatch` | `geral` (ou escolha) | ⚠️ *Lembrete de Ponto!* Não esqueça de conferir e bater o ponto. |
+| Horário (BRT) | Input `tipo` | Mensagem |
+| :--- | :--- | :--- |
+| **18h** | `turno_18` | 🕕 *(1/3) Aviso das 18h!* Não esqueça de bater o ponto. |
+| **21h** | `turno_21` | 🕘 *(2/3) Aviso das 21h!* Não esqueça de bater o ponto. |
+| **23h** | `turno_23` | 🕚 *(3/3) Aviso das 23h!* Não esqueça de bater o ponto. |
+| Manual | `geral` | ⚠️ *Lembrete de Ponto!* Não esqueça de conferir e bater o ponto. |
+| Dry-run | `teste` | Valida o disparo sem enviar mensagem ao Telegram. |
 
 ## 🚀 Como Configurar (Deploy)
 
-Para rodar este bot no seu próprio repositório:
-
-1. **Clone este repositório.**
-2. **Crie um Bot no Telegram:**
-   * Fale com o `@BotFather` e pegue o `Token`.
-3. **Descubra o ID do Grupo:**
-   * Adicione o bot no grupo, mande uma mensagem e pegue o Chat ID via API.
-4. **Configure as Secrets no GitHub:**
-   Vá em `Settings` > `Secrets and variables` > `Actions` e adicione:
-   * `TELEGRAM_TOKEN`: O token do seu bot.
-   * `TELEGRAM_CHAT_ID`: O ID do grupo (com o sinal de menos).
+1. **Crie um Bot no Telegram** com o `@BotFather` e obtenha o `Token` e o `Chat ID` do grupo.
+2. **Configure as Secrets no GitHub** (`Settings` > `Secrets and variables` > `Actions`):
+   * `TELEGRAM_TOKEN`: token do bot.
+   * `TELEGRAM_CHAT_ID`: ID do grupo (com o sinal de menos).
+3. **Crie um Fine-grained Personal Access Token no GitHub** (`Settings` > `Developer settings` > `Personal access tokens` > `Fine-grained tokens`):
+   * **Repository access:** `Bot_Ponto_Telegram`
+   * **Repository permissions:** `Actions` → **Read and write**
+4. **Configure 3 cronjobs no [cron-job.org](https://cron-job.org)** (Seg–Sex às `18:00`, `21:00` e `23:00`, fuso `America/Sao_Paulo`):
+   * **URL:** `https://api.github.com/repos/Henriquepineda/Bot_Ponto_Telegram/actions/workflows/lembrete-ponto.yml/dispatches`
+   * **Method:** `POST`
+   * **Headers:**
+     * `Authorization: Bearer SEU_TOKEN`
+     * `Accept: application/vnd.github+json`
+     * `Content-Type: application/json`
+   * **Body:**
+     * 18h: `{"ref":"main","inputs":{"tipo":"turno_18"}}`
+     * 21h: `{"ref":"main","inputs":{"tipo":"turno_21"}}`
+     * 23h: `{"ref":"main","inputs":{"tipo":"turno_23"}}`
 
 ## 🛠️ Tecnologias
 
 * [Python 3](https://www.python.org/) (biblioteca padrão `urllib`, zero dependências externas)
 * [GitHub Actions](https://github.com/features/actions)
+* [cron-job.org](https://cron-job.org)
 * [Telegram API](https://core.telegram.org/bots/api)
 
 ---
